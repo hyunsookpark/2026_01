@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf6f2">
+<title>AI디지털사고 상호평가</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf6f2;
+  --surface: #fffcf9;
+  --surface2: #f2ebe3;
+  --surface3: #e8ddd2;
+  --border: rgba(140,80,60,0.13);
+  --border2: rgba(140,80,60,0.24);
+  --text: #2c1810;
+  --muted: #7a4f3a;
+  --accent: #8c3a2a;
+  --accent2: #b5522e;
+  --accent-glow: rgba(140,58,42,0.20);
+  --gold: #c8912a;
+  --rose: #c4627a;
+  --green: #5a7a4a;
+  --yellow: #c8912a;
+  --red: #b83030;
+  --gray: #b09880;
+  --r: 16px;
+  --r-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR','Georgia',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+
+/* ── NAV ── */
+nav{
+  background:rgba(255,252,249,0.97);
+  backdrop-filter:blur(20px);
+  border-bottom:2px solid var(--border);
+  padding:0 16px;
+  display:flex;align-items:center;gap:4px;
+  height:60px;position:sticky;top:0;z-index:200;
+  box-shadow:0 3px 20px rgba(140,58,42,0.10);
+}
+@supports(padding-bottom: env(safe-area-inset-bottom)){
+  @media(max-width:600px){
+    nav{ padding-bottom:env(safe-area-inset-bottom); height:calc(66px + env(safe-area-inset-bottom)); }
+    .btn-primary{ bottom:calc(74px + env(safe-area-inset-bottom)); }
+    main{ padding-bottom:calc(86px + env(safe-area-inset-bottom)); }
+    .toast{ bottom:calc(76px + env(safe-area-inset-bottom)); }
+  }
+}
+.logo{
+  font-size:22px;margin-right:8px;flex-shrink:0;
+  filter:drop-shadow(0 1px 3px rgba(140,58,42,0.25));
+}
+nav button{
+  padding:7px 14px;border:none;
+  background:none;
+  font-size:13px;color:var(--muted);cursor:pointer;
+  border-radius:24px;font-weight:600;
+  transition:all .18s;font-family:inherit;
+  display:flex;align-items:center;gap:5px;
+  white-space:nowrap;
+}
+nav button:hover{
+  background:var(--surface2);color:var(--accent);
+  transform:translateY(-1px);
+}
+nav button.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-weight:700;
+  box-shadow:0 3px 14px rgba(140,58,42,0.30);
+  transform:translateY(-1px);
+}
+nav .nav-test{color:#c4627a}
+nav .nav-test.active{background:linear-gradient(135deg,#c4627a,#e8889a);color:#fff;box-shadow:0 3px 14px rgba(196,98,122,0.35)}
+nav .nav-admin{color:var(--muted)}
+
+/* ── HERO ── */
+.hero{
+  text-align:center;padding:52px 20px 36px;
+  background:linear-gradient(160deg, #fffcf9 0%, #fdf0e6 50%, #faeae0 100%);
+  border-bottom:2px dashed rgba(200,145,42,0.25);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'🎵';position:absolute;top:18px;left:24px;font-size:28px;opacity:.18;
+  animation:float 4s ease-in-out infinite;
+}
+.hero::after{
+  content:'🩰';position:absolute;top:22px;right:28px;font-size:24px;opacity:.18;
+  animation:float 4s ease-in-out infinite .8s;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-emoji{font-size:48px;margin-bottom:12px;display:block;animation:float 3s ease-in-out infinite .4s}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(200,145,42,0.12);
+  border:1.5px solid rgba(200,145,42,0.35);
+  border-radius:20px;padding:5px 16px;
+  font-size:12px;font-weight:700;color:var(--gold);
+  letter-spacing:.08em;margin-bottom:14px;
+}
+.hero h1{font-size:clamp(19px,3.2vw,26px);font-weight:900;color:var(--text);line-height:1.4;letter-spacing:-.2px}
+.hero h1 span{
+  background:linear-gradient(135deg,#8c3a2a,#c8912a,#e8889a);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-deco{
+  display:flex;justify-content:center;gap:8px;margin-top:20px;
+  font-size:17px;opacity:.5;flex-wrap:wrap;
+}
+
+/* ── MAIN ── */
+main{max-width:860px;margin:0 auto;padding:0 20px 48px}
+
+/* ── CARD ── */
+.card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:20px;padding:26px;margin-bottom:18px;
+  box-shadow:0 4px 24px rgba(140,58,42,0.07);
+  transition:box-shadow .2s;
+}
+.card:hover{box-shadow:0 6px 28px rgba(140,58,42,0.11)}
+.card-title{font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.card-title .icon{
+  width:34px;height:34px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(140,58,42,0.10),rgba(200,145,42,0.12));
+  border:1px solid rgba(140,58,42,0.14);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+
+/* ── FORM ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.fg label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.fg input,.fg select{
+  width:100%;padding:10px 13px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r-sm);font-size:15px;color:var(--text);
+  outline:none;transition:all .15s;font-family:inherit;
+}
+.fg input:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.fg input::placeholder,.fg select::placeholder{color:var(--gray)}
+
+/* ── QUOTA BADGES ── */
+.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.sec-ttl{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.badge{font-size:12px;padding:4px 13px;border-radius:20px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.bh{background:rgba(140,58,42,.10);color:#8c3a2a;border:1px solid rgba(140,58,42,.22)}
+.bm{background:rgba(200,145,42,.12);color:#7a5200;border:1px solid rgba(200,145,42,.28)}
+.bl{background:rgba(196,98,122,.10);color:#8c2040;border:1px solid rgba(196,98,122,.25)}
+.bn{background:rgba(90,122,74,.10);color:#3a5a28;border:1px solid rgba(90,122,74,.25)}
+.hint{font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.7}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2)}
+th:first-child{width:60%}
+th:last-child{width:40%}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:15px;color:var(--text);vertical-align:middle;word-break:keep-all}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf0e8}
+
+/* ── SCORE BUTTONS ── */
+.sbts{display:flex;gap:5px;flex-wrap:nowrap}
+.sbt{
+  padding:5px 11px;height:36px;
+  border:1.5px solid var(--border2);border-radius:14px;
+  background:var(--surface2);cursor:pointer;font-size:13px;font-weight:700;
+  color:var(--muted);transition:all .15s;font-family:inherit;white-space:nowrap;
+}
+.sbt:hover{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(140,58,42,0.08);
+  transform:translateY(-2px);
+  box-shadow:0 3px 8px rgba(140,58,42,0.15);
+}
+.sel-score{border-color:#8c3a2a!important;background:rgba(140,58,42,0.14)!important;color:#2c1810!important;font-weight:900!important}
+.sel-0{border-color:#b09880!important;background:rgba(176,152,128,0.18)!important;color:#5a3820!important}
+.sel-3{border-color:#8c3a2a!important;background:rgba(140,58,42,0.12)!important;color:#8c3a2a!important}
+.sel-2{border-color:#c8912a!important;background:rgba(200,145,42,0.13)!important;color:#7a5200!important}
+.sel-1{border-color:#c4627a!important;background:rgba(196,98,122,0.10)!important;color:#8c2040!important}
+
+.qwarn{font-size:12px;color:var(--red);margin-top:8px;display:none;padding:8px 14px;background:rgba(196,98,122,.08);border-radius:20px;border:1.5px dashed rgba(196,98,122,.35)}
+.qwarn.show{display:block}
+
+/* ── BUTTONS ── */
+.btn-primary{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,#8c3a2a,#b5522e);
+  color:#fff;border:none;border-radius:50px;
+  font-size:15px;font-weight:700;cursor:pointer;
+  margin-top:12px;transition:all .18s;font-family:inherit;
+  box-shadow:0 4px 18px rgba(140,58,42,0.28);letter-spacing:.04em;
+}
+.btn-primary:hover{background:linear-gradient(135deg,#6e2a1c,#8c3a2a);box-shadow:0 6px 22px rgba(140,58,42,0.36);transform:translateY(-1px)}
+.btn-primary:disabled{background:var(--surface3);color:var(--muted);cursor:not-allowed;box-shadow:none;transform:none}
+.btn-sm{
+  padding:7px 14px;border:1px solid var(--border2);
+  background:var(--surface2);color:var(--text);
+  border-radius:var(--r-sm);font-size:12px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  transition:all .15s;font-family:inherit;
+}
+.btn-sm:hover{background:var(--surface3)}
+
+/* ── LOGIN ── */
+.login-wrap{max-width:360px;margin:40px auto 0}
+.login-chip{
+  display:inline-block;background:rgba(140,58,42,0.08);
+  border:1px solid rgba(140,58,42,0.20);border-radius:4px;
+  padding:5px 16px;font-size:12px;font-weight:700;color:var(--accent);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px;
+}
+.pw-row{display:flex;gap:8px;margin-top:6px}
+.pw-row input{
+  flex:1;padding:10px 13px;background:var(--surface2);
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  font-size:15px;color:var(--text);outline:none;font-family:inherit;
+}
+.pw-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.pw-row input::placeholder{color:var(--gray)}
+.pw-row button{
+  padding:10px 20px;background:linear-gradient(135deg,#8c3a2a,#b5522e);color:#fff;
+  border:none;border-radius:50px;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:inherit;transition:all .15s;
+  box-shadow:0 3px 12px rgba(140,58,42,0.28);
+}
+.pw-row button:hover{background:linear-gradient(135deg,#6e2a1c,#8c3a2a);transform:translateY(-1px)}
+
+/* ── ADMIN ── */
+.tab-bar{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.tab-btn{
+  padding:7px 16px;border:1.5px solid var(--border);
+  background:var(--surface);border-radius:24px;font-size:13px;
+  cursor:pointer;font-weight:600;color:var(--muted);font-family:inherit;transition:all .15s;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.tab-btn:hover{background:var(--surface2);transform:translateY(-1px)}
+.tab-btn.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-color:transparent;color:#fff;
+  box-shadow:0 3px 12px rgba(140,58,42,0.28);
+  transform:translateY(-1px);
+}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:16px;text-align:center;box-shadow:0 2px 10px rgba(140,58,42,0.05)}
+.stat-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.stat-val{font-size:24px;font-weight:900;color:var(--accent)}
+.result-table th,.result-table td{text-align:center}
+.result-table th:first-child,.result-table td:first-child{text-align:left}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(250,246,242,0.80);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:500}
+.overlay.show{display:flex}
+.spin-ring{width:40px;height:40px;border:3px solid var(--surface3);border-top-color:var(--accent);border-radius:50%;animation:spin .65s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:22px;right:22px;
+  background:#2c1810;border:1px solid rgba(200,145,42,0.35);color:#f5e8d8;
+  padding:11px 18px;border-radius:var(--r-sm);font-size:14px;font-weight:600;
+  opacity:0;transform:translateY(10px);transition:all .22s;z-index:999;pointer-events:none;max-width:300px;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── POPUP ── */
+.popup-bg{
+  position:fixed;inset:0;background:rgba(44,24,16,0.48);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:900;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.popup-bg.show{opacity:1;pointer-events:auto}
+.popup-box{
+  background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+  padding:28px 28px 22px;max-width:320px;width:90%;text-align:center;
+  transform:scale(.94);transition:transform .2s;box-shadow:0 8px 32px rgba(14,122,181,0.18);
+}
+.popup-bg.show .popup-box{transform:scale(1)}
+.popup-icon{font-size:36px;margin-bottom:12px}
+.popup-msg{font-size:15px;font-weight:600;color:var(--text);line-height:1.6;white-space:pre-line;margin-bottom:20px}
+.popup-ok{
+  width:100%;padding:12px;background:linear-gradient(135deg,#8c3a2a,#b5522e);color:#fff;
+  border:none;border-radius:50px;font-size:15px;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+  box-shadow:0 3px 14px rgba(140,58,42,0.28);
+}
+.popup-ok:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(140,58,42,0.35)}
+
+/* ── TEST BANNER ── */
+.test-banner{
+  background:rgba(200,145,42,.10);border:1px solid rgba(200,145,42,.28);
+  border-radius:var(--r-sm);padding:11px 16px;font-size:13px;color:#7a5200;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;font-weight:600;
+}
+.empty{text-align:center;padding:36px 0;color:var(--muted);font-size:13px}
+
+/* ════════ MOBILE (≤600px) ════════ */
+@media(max-width:600px){
+  nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:60px;padding:0 4px;justify-content:space-around;box-shadow:0 -2px 12px rgba(14,122,181,0.10);border-top:1px solid var(--border);border-bottom:none;z-index:300}
+  .logo{display:none}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;border-radius:10px;font-size:10px;font-weight:700;line-height:1.2}
+  nav button::before{font-size:18px;line-height:1}
+  #nav-s060분반::before{content:'🎨'}
+  #nav-s061분반::before{content:'🎵'}
+  #nav-test::before{content:'⚡'}
+  #nav-admin::before{content:'🔐'}
+  .hero{padding:24px 16px 18px}
+  .hero h1{font-size:18px}
+  .hero-chip{font-size:11px;padding:4px 12px}
+  main{padding:0 12px 80px}
+  .card{padding:16px;border-radius:12px}
+  .card-title{font-size:15px;margin-bottom:14px}
+  .form-row{grid-template-columns:1fr;gap:10px}
+  .fg label{font-size:11px}
+  .fg input,.fg select{font-size:16px;padding:12px 13px}
+  .sec-hd{flex-direction:column;align-items:flex-start}
+  .badges{gap:4px}
+  .badge{font-size:11px;padding:4px 10px}
+  .hint{font-size:12px}
+  table{table-layout:fixed}
+  th{font-size:10px;padding:7px 8px}
+  td{padding:9px 8px;font-size:13px}
+  th:first-child{width:40%}
+  th:last-child{width:60%}
+  .sbts{gap:4px}
+  .sbt{flex:1;padding:0;height:34px;font-size:11px;border-radius:6px;min-width:0}
+  .btn-primary{font-size:16px;padding:15px;border-radius:12px;position:sticky;bottom:68px;box-shadow:0 4px 20px rgba(14,122,181,0.35)}
+  .btn-sm{font-size:11px;padding:6px 10px}
+  .login-wrap{margin:20px auto 0;max-width:100%}
+  .pw-row input{font-size:16px}
+  .pw-row button{font-size:14px;padding:10px 18px}
+  .stats-row{grid-template-columns:1fr 1fr;gap:8px}
+  .stat-val{font-size:20px}
+  .result-table th,.result-table td{font-size:11px;padding:7px 5px}
+  .tab-bar{gap:5px}
+  .tab-btn{font-size:12px;padding:7px 12px}
+  .toast{bottom:70px;left:12px;right:12px;max-width:100%;text-align:center;font-size:13px}
+  .popup-box{padding:22px 18px 18px;max-width:92%}
+  .popup-msg{font-size:14px}
+  .qwarn{font-size:12px}
+  .admin-top-row{flex-direction:column !important;align-items:flex-start !important;gap:10px !important}
+  .admin-btn-group{display:grid !important;grid-template-columns:1fr 1fr !important;width:100%;gap:6px}
+}
+@media(min-width:601px) and (max-width:900px){
+  .form-row{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🎨</div>
+  <button onclick="tryNav('s060분반')" id="nav-s060분반">🎨 060분반</button>
+  <button onclick="tryNav('s061분반')" id="nav-s061분반">🎵 061분반</button>
+  <button onclick="tryNav('test')" id="nav-test" class="nav-test">⚡ TEST</button>
+  <button onclick="tryNav('admin')" id="nav-admin" class="nav-admin">🔐 관리자</button>
+</nav>
+
+<div class="hero">
+  <span class="hero-emoji">🎨</span>
+  <div class="hero-chip">🎓 2026 · 1학기 🎓</div>
+  <h1>인공지능과 디지털사고<br><span>팀 별 프로젝트 상호평가</span></h1>
+  <div id="hero-guide">
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <span style="background:rgba(200,145,42,0.12);border:1.5px solid rgba(200,145,42,0.3);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:var(--gold)">🎨 미술</span>
+      <span style="background:rgba(196,98,122,0.10);border:1.5px solid rgba(196,98,122,0.28);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:var(--rose)">🎵 음악</span>
+      <span style="background:rgba(140,58,42,0.09);border:1.5px solid rgba(140,58,42,0.22);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:var(--accent)">💃 무용</span>
+      <span style="background:rgba(90,122,74,0.10);border:1.5px solid rgba(90,122,74,0.25);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:600;color:var(--green)">🏃 체육</span>
+    </div>
+    <p style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.9">
+      위 메뉴에서 본인의 분반을 선택해 평가를 시작하세요
+    </p>
+  </div>
+  <div class="hero-deco">🎨 🎵 💃 🏃 🖌️ 🎸 🩰 ⚽ ✏️ 🎺 🎭 🌸</div>
+</div>
+
+<main id="app"></main>
+
+<div class="overlay" id="overlay"><div class="spin-ring"></div></div>
+<div class="toast" id="toast"></div>
+
+<div class="popup-bg" id="popup-bg" onclick="closePopup(event)">
+  <div class="popup-box">
+    <div class="popup-icon" id="popup-icon">💬</div>
+    <div class="popup-msg" id="popup-msg"></div>
+    <button class="popup-ok" onclick="closePopup()">확인</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// ★ Apps Script 배포 URL — 새로 배포 후 여기에 입력하세요
+// ════════════════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPpFHDdmzh2iGczF4qJU65o_xfUjrrgVNxxd6EW_dnfpFuWs7ZXiS7TzpSKwzwDj9p/exec';
+
+const SECTION_PWS = {
+  '060분반': '0600604',  // ← 원하는 비밀번호로 변경
+  '061분반': '0604061',  // ← 원하는 비밀번호로 변경
+  'test':    'test1234',
+  'admin':   'admin9581'
+};
+const ADMIN_API_PW = 'admin9581';
+const ALL_SECTIONS  = ['060분반','061분반','test'];
+const RESULT_SECTIONS = ['060분반','061분반'];
+
+// 분반별 팀 수
+const TEAM_COUNT = { '060분반': 14, '061분반': 16, 'test': 5 };
+
+// ════════════════════════════════════════════════════════
+// ★ 분반별 팀 프로젝트 제목 — 따옴표 안의 내용만 수정하세요
+// ════════════════════════════════════════════════════════
+const TEAM_TITLES = {
+  '060분반': [
+    '1팀 제목을 입력하세요',   // 1팀
+    '2팀 제목을 입력하세요',   // 2팀
+    '3팀 제목을 입력하세요',   // 3팀
+    '4팀 제목을 입력하세요',   // 4팀
+    '5팀 제목을 입력하세요',   // 5팀
+    '6팀 제목을 입력하세요',   // 6팀
+    '7팀 제목을 입력하세요',   // 7팀
+    '8팀 제목을 입력하세요',   // 8팀
+    '9팀 제목을 입력하세요',   // 9팀
+    '10팀 제목을 입력하세요',  // 10팀
+    '11팀 제목을 입력하세요',  // 11팀
+    '12팀 제목을 입력하세요',  // 12팀
+    '13팀 제목을 입력하세요',  // 13팀
+    '14팀 제목을 입력하세요',  // 14팀
+  ],
+  '061분반': [
+    '1팀 제목을 입력하세요',   // 1팀
+    '2팀 제목을 입력하세요',   // 2팀
+    '3팀 제목을 입력하세요',   // 3팀
+    '4팀 제목을 입력하세요',   // 4팀
+    '5팀 제목을 입력하세요',   // 5팀
+    '6팀 제목을 입력하세요',   // 6팀
+    '7팀 제목을 입력하세요',   // 7팀
+    '8팀 제목을 입력하세요',   // 8팀
+    '9팀 제목을 입력하세요',   // 9팀
+    '10팀 제목을 입력하세요',  // 10팀
+    '11팀 제목을 입력하세요',  // 11팀
+    '12팀 제목을 입력하세요',  // 12팀
+    '13팀 제목을 입력하세요',  // 13팀
+    '14팀 제목을 입력하세요',  // 14팀
+    '15팀 제목을 입력하세요',  // 15팀
+    '16팀 제목을 입력하세요',  // 16팀
+  ],
+  'test': [
+    'TEST - 1팀 제목', 'TEST - 2팀 제목', 'TEST - 3팀 제목',
+    'TEST - 4팀 제목', 'TEST - 5팀 제목',
+  ],
+};
+
+function getTitle(sec, teamIdx){
+  const titles = TEAM_TITLES[sec];
+  return titles ? (titles[teamIdx-1] || '') : '';
+}
+function getTeams(sec){
+  return Array.from({length: TEAM_COUNT[sec]||13}, (_,i)=>i+1);
+}
+
+const LBL = {5:'5점',4:'4점',3:'3점',2:'2점',1:'1점',0:'미제출'};
+
+let currentSec   = null;
+let unlockedSections = {};
+let adminLogged  = false;
+let adminTab     = '060분반';
+let selectedScores = {};
+let myTeamNum    = 0;
+let cachedData   = null;
+
+function loading(on){ document.getElementById('overlay').classList.toggle('show',on); }
+let _tt;
+function toast(msg,dur=3200){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),dur);
+}
+function popup(msg,icon='💬'){
+  document.getElementById('popup-icon').textContent=icon;
+  document.getElementById('popup-msg').textContent=msg;
+  document.getElementById('popup-bg').classList.add('show');
+}
+function closePopup(e){
+  if(!e||e.target===document.getElementById('popup-bg'))
+    document.getElementById('popup-bg').classList.remove('show');
+}
+function alert(msg){ popup(msg,'⚠️'); }
+
+async function api(method,body){
+  loading(true);
+  try{
+    if(method==='GET'){
+      const qs=Object.entries(body).map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&');
+      const r=await fetch(`${SCRIPT_URL}?${qs}`);
+      return await r.json();
+    }else{
+      const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(body)});
+      return await r.json();
+    }
+  }catch(e){return {ok:false,msg:'서버 연결 실패: '+e.message};}
+  finally{loading(false);}
+}
+
+// ── 제출 완료 화면 ────────────────────────────────────────────────
+function renderSubmitDone(el){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  el.innerHTML=`
+  <div style="max-width:420px;margin:40px auto 0;text-align:center">
+    <div style="font-size:72px;margin-bottom:8px;animation:float 2s ease-in-out infinite">🎉</div>
+    <div style="font-size:26px;font-weight:900;color:var(--text);margin-bottom:8px">평가 제출 완료!</div>
+    <div style="font-size:28px;margin-bottom:12px">🎨 🎵 💃 🏃 🌸</div>
+    <div style="font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:28px;background:var(--surface2);padding:16px 20px;border-radius:16px;border:1.5px dashed rgba(200,145,42,0.3)">
+      소중한 평가에 참여해 주셔서 감사해요 🙏<br>제출된 평가는 수정할 수 없습니다.
+    </div>
+    <button class="btn-primary" style="max-width:240px;margin:0 auto" onclick="goHome()">🏠 메인 화면으로</button>
+  </div>`;
+}
+function goHome(){
+  unlockedSections={};
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('app').innerHTML='';
+  const guide = document.getElementById('hero-guide');
+  if(guide) guide.style.display='';
+}
+
+// ── NAV ──────────────────────────────────────────────────────────
+function tryNav(key){
+  // 안내 문구 숨기기
+  const guide = document.getElementById('hero-guide');
+  if(guide) guide.style.display='none';
+  if(key==='admin'){
+    currentSec=null; setActiveNav('admin');
+    renderAdmin(document.getElementById('app')); return;
+  }
+  const sec = key.startsWith('s') ? key.slice(1) : key;
+  if(unlockedSections[sec]){
+    currentSec=sec; setActiveNav(key);
+    if(sec==='test') renderTestPage(document.getElementById('app'));
+    else renderStudentForm(document.getElementById('app'),sec);
+  } else {
+    currentSec=null; setActiveNav(key);
+    renderSectionLogin(document.getElementById('app'),sec,key);
+  }
+}
+function setActiveNav(key){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+key).classList.add('active');
+}
+
+// ── SECTION LOGIN ────────────────────────────────────────────────
+function renderSectionLogin(el,sec,navKey){
+  const isTest=sec==='test';
+  el.innerHTML=`
+  <div class="login-wrap">
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:52px;margin-bottom:10px">${isTest?'⚡':'🎨'}</div>
+      <div class="login-chip">${isTest?'⚡ TEST':'🔐 '+sec}</div>
+      <div style="font-size:17px;font-weight:700;color:var(--text);margin-top:10px">${isTest?'테스트 모드':sec+' 입장 🚪'}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">${isTest?'🛠️ 평가 시스템 테스트용입니다':'🔑 담당 교수님께 받은 분반 비밀번호를 입력하세요'}</div>
+    </div>
+    <div class="card">
+      <div class="fg">
+        <label>🔒 비밀번호</label>
+        <div class="pw-row">
+          <input type="password" id="sec-pw" placeholder="비밀번호를 입력하세요"
+            onkeydown="if(event.key==='Enter')checkSectionPw('${sec}','${navKey}')"/>
+          <button onclick="checkSectionPw('${sec}','${navKey}')">입장 →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>document.getElementById('sec-pw')?.focus(),100);
+}
+function checkSectionPw(sec,navKey){
+  const pw=document.getElementById('sec-pw').value;
+  if(pw===SECTION_PWS[sec]){
+    unlockedSections[sec]=true; currentSec=sec;
+    if(sec==='test') renderTestPage(document.getElementById('app'));
+    else renderStudentForm(document.getElementById('app'),sec);
+  } else {
+    popup('비밀번호가 올바르지 않습니다.','🔒');
+    document.getElementById('sec-pw').value='';
+    document.getElementById('sec-pw').focus();
+  }
+}
+
+// ── TEST PAGE ─────────────────────────────────────────────────────
+function renderTestPage(el){
+  el.innerHTML=`
+  <div class="test-banner">⚡ TEST 모드 — 실제 Google Sheets에 저장됩니다 🗂️</div>
+  ${buildStudentFormHTML('test')}`;
+  buildScoreRows('test');
+}
+
+// ── STUDENT FORM ──────────────────────────────────────────────────
+function renderStudentForm(el,sec){ el.innerHTML=buildStudentFormHTML(sec); buildScoreRows(sec); }
+
+function buildStudentFormHTML(sec){
+  const teamCount = TEAM_COUNT[sec]||13;
+  return `
+  <div class="card">
+    <div class="card-title">
+      <div class="icon">✍️</div>
+      ${sec==='test'?'TEST':sec} 상호평가 입력
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>학과</label><input id="f-dept" placeholder="예) 컴퓨터공학과"/></div>
+      <div class="fg"><label>학번</label><input id="f-sid" placeholder="예) 20231234" maxlength="12"/></div>
+      <div class="fg"><label>이름</label><input id="f-name" placeholder="홍길동"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 2fr;margin-bottom:16px">
+      <div class="fg">
+        <label>본인 팀 번호</label>
+        <select id="f-team" style="width:100%;padding:10px 13px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);font-size:15px;color:var(--text);outline:none;font-family:inherit">
+          <option value="0">-- 선택 --</option>
+          ${Array.from({length:teamCount},(_,i)=>`<option value="${i+1}">${i+1}팀</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg" style="display:flex;align-items:flex-end">
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;padding-bottom:2px">
+          본인 팀을 선택하면 해당 팀은 평가에서 제외됩니다.<br>나머지 ${teamCount-1}팀에 1~5점을 자유롭게 부여해주세요.
+        </p>
+      </div>
+    </div>
+    <div class="sec-hd">
+      <div class="sec-ttl">팀별 점수 (1~5점)</div>
+      <div class="badges">
+        <span class="badge bh" id="q5">5점: 0팀</span>
+        <span class="badge bh" id="q4">4점: 0팀</span>
+        <span class="badge bm" id="q3">3점: 0팀</span>
+        <span class="badge bl" id="q2">2점: 0팀</span>
+        <span class="badge bl" id="q1">1점: 0팀</span>
+        <span class="badge bn" id="q0">미제출: 0팀</span>
+      </div>
+    </div>
+    <p class="hint">1점(낮음) ~ 5점(높음) · 미제출(0점) · 본인 팀 제외 ${teamCount-1}팀 모두 선택 필수</p>
+    <table>
+      <thead><tr><th style="width:42%">팀</th><th style="width:58%">점수 선택</th></tr></thead>
+      <tbody id="score-tbody"></tbody>
+    </table>
+    <div class="qwarn" id="qwarn">⚠ 모든 팀에 점수를 선택해주세요.</div>
+    <button class="btn-primary" onclick="submitStudent('${sec}')">평가 제출하기 →</button>
+  </div>`;
+}
+
+function buildScoreRows(sec){
+  selectedScores={};
+  myTeamNum=+(document.getElementById('f-team')?.value||0);
+  const tb=document.getElementById('score-tbody');
+  if(!tb)return;
+  tb.innerHTML='';
+  getTeams(sec).forEach(t=>{
+    if(t===myTeamNum){
+      selectedScores[t]='skip';
+      const tr=document.createElement('tr');
+      tr.style.opacity='0.38';
+      tr.innerHTML=`
+        <td>
+          <strong style="font-size:16px">${t}팀</strong>
+          <span style="font-size:11px;background:var(--surface2);color:var(--muted);border-radius:4px;padding:1px 7px;margin-left:6px">내 팀</span>
+          ${getTitle(sec,t)?`<div style="font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4">${getTitle(sec,t)}</div>`:''}
+        </td>
+        <td><span style="font-size:13px;color:var(--muted)">평가 제외</span></td>`;
+      tb.appendChild(tr); return;
+    }
+    selectedScores[t]=-1;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>
+        <strong style="font-size:16px">${t}팀</strong>
+        ${getTitle(sec,t)?`<div style="font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4">${getTitle(sec,t)}</div>`:''}
+      </td>
+      <td><div class="sbts">
+        ${[5,4,3,2,1,0].map(v=>`<button class="sbt" data-team="${t}" data-val="${v}">${LBL[v]}</button>`).join('')}
+      </div></td>`;
+    tb.appendChild(tr);
+  });
+  document.querySelectorAll('.sbt').forEach(b=>{
+    b.addEventListener('click',()=>selectScore(+b.dataset.team,+b.dataset.val));
+  });
+  const teamSel=document.getElementById('f-team');
+  if(teamSel) teamSel.onchange=()=>buildScoreRows(sec);
+  updateQuota();
+}
+
+function selectScore(team,val){
+  selectedScores[team]=(selectedScores[team]===val)?-1:val;
+  document.querySelectorAll(`.sbt[data-team="${team}"]`).forEach(b=>{
+    b.className='sbt';
+    if(selectedScores[team]===+b.dataset.val) b.classList.add('sel-score');
+  });
+  updateQuota();
+}
+function updateQuota(){
+  const cnt={5:0,4:0,3:0,2:0,1:0,0:0};
+  Object.values(selectedScores).forEach(v=>{if(v>=0&&v<=5)cnt[v]++;});
+  document.getElementById('q5').textContent=`5점: ${cnt[5]}팀`;
+  document.getElementById('q4').textContent=`4점: ${cnt[4]}팀`;
+  document.getElementById('q3').textContent=`3점: ${cnt[3]}팀`;
+  document.getElementById('q2').textContent=`2점: ${cnt[2]}팀`;
+  document.getElementById('q1').textContent=`1점: ${cnt[1]}팀`;
+  document.getElementById('q0').textContent=`미제출: ${cnt[0]}팀`;
+  const unsel=Object.values(selectedScores).filter(v=>v===-1).length;
+  document.getElementById('qwarn').classList.toggle('show',unsel>0);
+}
+
+async function submitStudent(sec){
+  const dept=document.getElementById('f-dept').value.trim();
+  const sid=document.getElementById('f-sid').value.trim();
+  const name=document.getElementById('f-name').value.trim();
+  if(!dept||!sid||!name){popup('학과, 학번, 이름을\n모두 입력해주세요.','📝');return;}
+  const myTeam=+(document.getElementById('f-team')?.value||0);
+  if(myTeam===0){popup('본인 팀 번호를 선택해주세요.','⚠️');return;}
+  const unselected=Object.values(selectedScores).filter(v=>v===-1).length;
+  if(unselected>0){popup(`아직 점수를 선택하지 않은 팀이 ${unselected}팀 있습니다.`,'⚠️');return;}
+  const scoresClean={};
+  Object.entries(selectedScores).forEach(([k,v])=>{if(v!=='skip')scoresClean[k]=v;});
+  const res=await api('POST',{action:'submit',sec,dept,sid,name,scores:scoresClean,myTeam});
+  if(res.ok){
+    renderSubmitDone(document.getElementById('app'));
+  } else {
+    popup('제출에 실패했습니다.\n'+(res.msg||'잠시 후 다시 시도해주세요.'),'❌');
+  }
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────
+function renderAdmin(el){
+  if(!adminLogged){
+    el.innerHTML=`
+    <div class="login-wrap">
+      <div style="text-align:center;margin-bottom:22px">
+        <div style="font-size:52px;margin-bottom:10px">👩‍🏫</div>
+        <div class="login-chip">🔐 관리자</div>
+        <div style="font-size:17px;font-weight:700;color:var(--text);margin-top:10px">교수자 관리자 로그인</div>
+      </div>
+      <div class="card">
+        <div class="fg">
+          <label>관리자 비밀번호</label>
+          <div class="pw-row">
+            <input type="password" id="adpw" placeholder="비밀번호 입력"
+              onkeydown="if(event.key==='Enter')adminLogin()"/>
+            <button onclick="adminLogin()">확인</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    setTimeout(()=>document.getElementById('adpw')?.focus(),100);
+  } else {
+    renderAdminPanel(el);
+  }
+}
+async function adminLogin(){
+  const pw=document.getElementById('adpw').value;
+  if(pw===SECTION_PWS['admin']){
+    adminLogged=true; localStorage.setItem('_apw',pw);
+    await fetchData(); renderAdminPanel(document.getElementById('app'));
+  } else {
+    popup('비밀번호가 올바르지 않습니다.','🔒');
+    document.getElementById('adpw').value='';
+  }
+}
+async function fetchData(){
+  const res=await api('GET',{action:'getData'});
+  if(res.ok) cachedData=res.data;
+  else popup('데이터 로드 실패\n'+(res.msg||''),'❌');
+}
+function renderAdminPanel(el){
+  el.innerHTML=`
+  <div>
+    <div class="card" style="padding:14px 20px;margin-bottom:14px">
+      <div class="admin-top-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div style="font-size:15px;font-weight:700">관리자 패널</div>
+        <div class="admin-btn-group" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-sm" onclick="refreshData()">↺ 새로고침</button>
+          <button class="btn-sm" onclick="downloadAll()">↓ 전체 엑셀</button>
+          <button class="btn-sm" onclick="downloadSection(adminTab)">↓ 현재 분반</button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      ${RESULT_SECTIONS.map(s=>`<button class="tab-btn${s===adminTab?' active':''}" onclick="switchTab('${s}')">${s}</button>`).join('')}
+      <button class="tab-btn${adminTab==='test'?' active':''}" onclick="switchTab('test')" style="${adminTab==='test'?'':'color:#56c8f0;border-color:rgba(86,200,240,.3)'}">TEST</button>
+    </div>
+    <div id="admin-body"></div>
+  </div>`;
+  renderAdminBody();
+}
+async function refreshData(){ await fetchData(); renderAdminBody(); toast('🔄 데이터가 업데이트됐습니다.'); }
+function switchTab(s){
+  adminTab=s;
+  const labels=[...RESULT_SECTIONS,'test'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',labels[i]===s));
+  renderAdminBody();
+}
+
+function renderAdminBody(){
+  const el=document.getElementById('admin-body');
+  if(!el)return;
+  if(!cachedData){el.innerHTML='<div class="empty">데이터를 불러오는 중...</div>';return;}
+  const d=cachedData[adminTab]||{students:[],adminScores:{}};
+  const n=d.students.length;
+  const asc=d.adminScores||{};
+  const TEAMS=getTeams(adminTab);
+  const tot={};
+  TEAMS.forEach(t=>tot[t]=0);
+  d.students.forEach(s=>TEAMS.forEach(t=>{tot[t]+=(+s.scores[t]||0);}));
+  const spct=t=>n>0?((tot[t]/n)/5*30).toFixed(1):'0.0';
+  const apct=t=>(asc[t]!==undefined&&+asc[t]>0)?(+asc[t]/5*70).toFixed(1):null;
+  const comb=t=>{const s=spct(t),a=apct(t);return a?((+s+ +a)*0.15).toFixed(2):null;};
+  const isTest=adminTab==='test';
+
+  el.innerHTML=`
+  ${isTest?'<div class="test-banner">⚡ TEST 분반 데이터</div>':''}
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-lbl">제출 인원</div><div class="stat-val">${n}명</div></div>
+    <div class="stat-card"><div class="stat-lbl">평가 팀 수</div><div class="stat-val">${TEAMS.length}팀</div></div>
+    <div class="stat-card"><div class="stat-lbl">분반</div><div class="stat-val" style="font-size:16px">${adminTab}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon">👩‍🏫</div>교수자 점수 입력 — ${adminTab}</div>
+    <p class="hint">1점(낮음) ~ 5점(높음) · 미제출(0점) 선택 → 70% 자동 환산</p>
+    <table>
+      <thead><tr>
+        <th style="width:52%">팀</th>
+        <th style="width:48%">점수 선택 / 70% 환산</th>
+      </tr></thead>
+      <tbody>
+        ${TEAMS.map(t=>{
+          const v=asc[t]!==undefined?+asc[t]:-1;
+          return `<tr>
+            <td>
+              <strong style="font-size:15px">${t}팀</strong>
+              ${getTitle(adminTab,t)?`<div style="font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4">${getTitle(adminTab,t)}</div>`:''}
+            </td>
+            <td>
+              <div class="sbts" style="margin-bottom:5px">
+                ${[5,4,3,2,1,0].map(sv=>`<button class="sbt asbt${v===sv?' sel-score':''}" data-t="${t}" data-v="${sv}">${LBL[sv]}</button>`).join('')}
+              </div>
+              <div style="font-size:13px;font-weight:700;color:var(--accent2);padding:2px 2px 0">
+                70% 환산: ${v>=1?(v/5*70).toFixed(1)+'점':'—'}
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon">📈</div>팀별 결과 — ${adminTab}</div>
+    <table class="result-table">
+      <thead><tr>
+        <th style="width:36%">팀</th>
+        <th style="width:9%">합계</th>
+        <th style="width:9%">평균</th>
+        <th style="width:15%;white-space:normal">학생<br>(30%)</th>
+        <th style="width:15%;white-space:normal">교수<br>(70%)</th>
+        <th style="width:16%;white-space:normal">최종<br>(×15%)</th>
+      </tr></thead>
+      <tbody>
+        ${TEAMS.map(t=>{
+          const avg=n>0?(tot[t]/n).toFixed(2):'-';
+          const sp=spct(t);const ap=apct(t);const cm=comb(t);
+          return `<tr>
+            <td>
+              <strong style="font-size:15px">${t}팀</strong>
+              ${getTitle(adminTab,t)?`<div style="font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4">${getTitle(adminTab,t)}</div>`:''}
+            </td>
+            <td>${tot[t]}</td><td>${avg}</td>
+            <td>${sp?sp+'점':'-'}</td>
+            <td>${ap?ap+'점':'-'}</td>
+            <td style="font-weight:700;color:var(--accent2)">${cm?cm+'점':'-'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="icon">🙋</div>제출 학생 목록 <span style="font-size:12px;color:var(--muted);margin-left:4px">${n}명</span></div>
+    ${n===0?'<div class="empty">아직 제출된 평가가 없습니다.</div>':`
+    <table>
+      <thead><tr>
+        <th style="width:5%">#</th>
+        <th style="width:22%">학과</th>
+        <th style="width:15%">학번</th>
+        <th style="width:10%">이름</th>
+        <th style="width:8%">팀</th>
+        <th style="width:30%">제출시각</th>
+      </tr></thead>
+      <tbody>
+        ${d.students.map((s,i)=>`<tr>
+          <td>${i+1}</td><td>${s.dept}</td><td>${s.sid}</td><td>${s.name}</td>
+          <td style="font-weight:700;color:var(--accent)">${s.myTeam?s.myTeam+'팀':'-'}</td>
+          <td style="color:var(--muted)">${s.ts}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`}
+  </div>`;
+
+  document.querySelectorAll('.asbt').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const t=+btn.dataset.t,v=+btn.dataset.v;
+      const cur=cachedData[adminTab]?.adminScores?.[t];
+      const curVal=(cur===undefined||cur===null)?-1:+cur;
+      const newVal=(curVal===v)?0:v;
+      const res=await api('POST',{action:'saveAdminScore',password:ADMIN_API_PW,sec:adminTab,teamIdx:t,score:newVal});
+      if(res.ok){
+        if(!cachedData[adminTab].adminScores) cachedData[adminTab].adminScores={};
+        cachedData[adminTab].adminScores[t]=newVal;
+        renderAdminBody();
+      } else popup('저장 실패: '+(res.msg||'오류가 발생했습니다.'),'❌');
+    });
+  });
+}
+
+// ── EXCEL ─────────────────────────────────────────────────────────
+function buildSheet(sec){
+  if(!cachedData)return[];
+  const d=cachedData[sec]||{students:[],adminScores:{}};
+  const n=d.students.length; const asc=d.adminScores||{};
+  const TEAMS=getTeams(sec);
+  const tot={};TEAMS.forEach(t=>tot[t]=0);
+  d.students.forEach(s=>TEAMS.forEach(t=>{tot[t]+=(+s.scores[t]||0);}));
+  const rows=[['팀','학생점수 합계','학생 평균','학생 30%','교수 점수','교수 70%','최종(×15%)']];
+  TEAMS.forEach(t=>{
+    const avg=n>0?+(tot[t]/n).toFixed(2):0;
+    const sp=n>0?+(avg/5*30).toFixed(1):0;
+    const av=+(asc[t]||0);
+    const ap=av?+(av/5*70).toFixed(1):0;
+    const cm=ap?+((sp+ap)*0.15).toFixed(2):0;
+    rows.push([`${t}팀`,tot[t],avg,sp,av?`${LBL[av]}(${av})`:'-',ap||'-',cm||'-']);
+  });
+  rows.push([]);rows.push(['제출 학생 목록']);
+  rows.push(['#','학과','학번','이름','팀','제출시각']);
+  d.students.forEach((s,i)=>rows.push([i+1,s.dept,s.sid,s.name,s.myTeam?s.myTeam+'팀':'-',s.ts]));
+  return rows;
+}
+function downloadSection(sec){
+  if(!cachedData){popup('새로고침을 먼저 눌러주세요.','💡');return;}
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet(buildSheet(sec));
+  ws['!cols']=[{wch:10},{wch:12},{wch:10},{wch:10},{wch:10},{wch:10},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws,sec);
+  XLSX.writeFile(wb,`상호평가_${sec}.xlsx`);
+}
+function downloadAll(){
+  if(!cachedData){popup('새로고침을 먼저 눌러주세요.','💡');return;}
+  const wb=XLSX.utils.book_new();
+  RESULT_SECTIONS.forEach(sec=>{
+    const ws=XLSX.utils.aoa_to_sheet(buildSheet(sec));
+    ws['!cols']=[{wch:10},{wch:12},{wch:10},{wch:10},{wch:10},{wch:10},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws,sec);
+  });
+  XLSX.writeFile(wb,'상호평가_전체.xlsx');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+// 첫 화면은 제목만 표시 — 메뉴 클릭 시 진입
+</script>
+</body>
+</html>
