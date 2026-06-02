@@ -397,15 +397,10 @@ tr:hover td{background:#faf0e8}
 // ════════════════════════════════════════════════════════
 // ★ Apps Script 배포 URL — 새로 배포 후 여기에 입력하세요
 // ════════════════════════════════════════════════════════
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPpFHDdmzh2iGczF4qJU65o_xfUjrrgVNxxd6EW_dnfpFuWs7ZXiS7TzpSKwzwDj9p/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/여기에_새_URL_입력/exec';
 
-const SECTION_PWS = {
-  '060분반': '0600604',  // ← 원하는 비밀번호로 변경
-  '061분반': '0604061',  // ← 원하는 비밀번호로 변경
-  'test':    'test1234',
-  'admin':   'admin9581'
-};
-const ADMIN_API_PW = 'admin9581';
+// 비밀번호는 모두 Apps Script(서버)에서 검증합니다.
+// index.html에는 비밀번호가 저장되지 않습니다.
 const ALL_SECTIONS  = ['060분반','061분반','test'];
 const RESULT_SECTIONS = ['060분반','061분반'];
 
@@ -577,9 +572,11 @@ function renderSectionLogin(el,sec,navKey){
   </div>`;
   setTimeout(()=>document.getElementById('sec-pw')?.focus(),100);
 }
-function checkSectionPw(sec,navKey){
+async function checkSectionPw(sec,navKey){
   const pw=document.getElementById('sec-pw').value;
-  if(pw===SECTION_PWS[sec]){
+  if(!pw){ popup('비밀번호를 입력해주세요.','🔒'); return; }
+  const res=await api('POST',{action:'sectionLogin',sec,password:pw});
+  if(res.ok){
     unlockedSections[sec]=true; currentSec=sec;
     if(sec==='test') renderTestPage(document.getElementById('app'));
     else renderStudentForm(document.getElementById('app'),sec);
@@ -757,8 +754,11 @@ function renderAdmin(el){
 }
 async function adminLogin(){
   const pw=document.getElementById('adpw').value;
-  if(pw===SECTION_PWS['admin']){
-    adminLogged=true; localStorage.setItem('_apw',pw);
+  if(!pw){ popup('비밀번호를 입력해주세요.','🔒'); return; }
+  const res=await api('POST',{action:'adminLogin',password:pw});
+  if(res.ok){
+    adminLogged=true;
+    sessionStorage.setItem('_apw',pw); // 교수자 점수 저장용으로만 세션에 임시 보관
     await fetchData(); renderAdminPanel(document.getElementById('app'));
   } else {
     popup('비밀번호가 올바르지 않습니다.','🔒');
@@ -911,7 +911,7 @@ function renderAdminBody(){
       const cur=cachedData[adminTab]?.adminScores?.[t];
       const curVal=(cur===undefined||cur===null)?-1:+cur;
       const newVal=(curVal===v)?0:v;
-      const res=await api('POST',{action:'saveAdminScore',password:ADMIN_API_PW,sec:adminTab,teamIdx:t,score:newVal});
+      const res=await api('POST',{action:'saveAdminScore',password:sessionStorage.getItem('_apw')||'',sec:adminTab,teamIdx:t,score:newVal});
       if(res.ok){
         if(!cachedData[adminTab].adminScores) cachedData[adminTab].adminScores={};
         cachedData[adminTab].adminScores[t]=newVal;
